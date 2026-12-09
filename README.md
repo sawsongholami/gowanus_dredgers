@@ -683,10 +683,14 @@ Empty tables and what fills them:
     Google test users plus the viewer list). Publishing either one waits
     on the project lead's OK for the Duro and CWQT data, and the club
     wants to read the chart pages through before they go public (project
-    lead, 2026-11-11). Asked her on 2026-11-11, waiting on a reply: who
-    does the read-through (their Google emails, to add as viewers), and
-    whether CWQT's data can be published or SwimmableNYC and Billion
-    Oyster Project need asking first. Still open:
+    lead, 2026-11-11). The club's shared Dredgers Google account was added
+    as a viewer on 2026-11-20 so the lead can show the board; she is
+    collecting the board's feedback in a doc (2026-11-24; ask for it). The
+    Dec 3 board presentation was cancelled, and a feedback station was
+    planned for the Dec 6 end-of-season party. Asked 2026-11-11, still
+    unanswered: whether CWQT's data can be published or SwimmableNYC and
+    Billion Oyster Project need asking first. Proposed a call for the week
+    of 2026-12-14 to settle this with item 14. Still open:
     - refreshing the static page's data automatically: waits on the
       publishing OK. Its data file is a summary of the Duro and CWQT data,
       and the only places a scheduled job could put it (a commit to this
@@ -696,9 +700,10 @@ Empty tables and what fills them:
       gallons, apartment counts, tank sizes and dates, the August 2024
       flushing-tunnel jump) are theirs and unchecked against a source;
       confirm before the page goes public (asked Arpan, 2026-11-11);
-    - put Dentons Pond on the map: its outfall sampling site is somewhere
-      near Whole Foods; the project lead is asking Eymund for the spot.
-      (Lowlands is placed, from the lead's pin. The two ambient turbidity
+    - Dentons Pond is on the map (2026-12-09), at the 2013 testing spot
+      the project lead sent on 2026-11-24 (the stream has since been
+      rerouted a little north). Lowlands is placed from the lead's pin.
+      (The two ambient turbidity
       buoys are placed approximately, from the weekly reports' "Buoy
       Locations" text: RTA1's in the eastern end of the Fourth St Turning
       Basin, RTA2's just north of Carroll St Bridge; see `BUOYS` in
@@ -722,7 +727,12 @@ Empty tables and what fills them:
     Invite the project lead to each (GitHub collaborator, Render workspace
     member, Supabase project member, Google Cloud project owner) so the
     dashboard survives a handover; longer term, move them under a
-    Gowanus Dredgers organisation account.
+    Gowanus Dredgers organisation account. Urban Data Response has offered
+    to host and maintain the dashboard (Arpan, 2026-11-23 and 2026-12-09),
+    which would make UDR the account owner instead; to settle with the
+    project lead on the proposed call. Embedding pages on the UDR site
+    means they must be public, so this waits on the publishing questions
+    in item 11.
 15. **Link the GitHub repo from the dashboard?** (not asked yet). It's
     public and would show how every number is computed. Ask the project
     lead together with item 14, since moving the repo to a Dredgers or UDR
