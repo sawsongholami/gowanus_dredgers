@@ -684,7 +684,9 @@ Empty tables and what fills them:
     on the project lead's OK for the Duro and CWQT data, and the club
     wants to read the chart pages through before they go public (project
     lead, 2026-11-11). The club's shared Dredgers Google account was added
-    as a viewer on 2026-11-20 so the lead can show the board; she is
+    as a viewer on 2026-11-20 so the lead can show the board (open
+    question for the maintainer: named accounts per board member instead,
+    so access can be seen and removed per person); she is
     collecting the board's feedback in a doc (2026-11-24; ask for it). The
     Dec 3 board presentation was cancelled, and a feedback station was
     planned for the Dec 6 end-of-season party. Asked 2026-11-11, still
@@ -732,7 +734,28 @@ Empty tables and what fills them:
     which would make UDR the account owner instead; to settle with the
     project lead on the proposed call. Embedding pages on the UDR site
     means they must be public, so this waits on the publishing questions
-    in item 11.
+    in item 11. It is an ownership question, so the project lead decides
+    with UDR. Options drafted (2026-11-23):
+    1. *Full handover to UDR:* everything moves to UDR organisation
+       accounts, not personal ones: the repo, the daily-load workflow and
+       its secrets, Supabase, Render, the Google sign-in project and the
+       static page. One clear owner, off the maintainer's plate; but UDR
+       then holds the Dredgers' unpublished Duro data and another
+       organisation's CWQT data, which needs the Dredgers' OK and likely a
+       short data-use agreement, and Render and Google sign-in must be set
+       up again.
+    2. *Dredgers own, UDR maintains* (recommended): the accounts move to a
+       Dredgers organisation account and UDR gets maintainer access. The
+       data's owner owns the accounts; if UDR steps away, remove its access
+       and nothing moves. Also settles this item's bus-factor risk.
+    3. *Public page only, first:* the static page goes on UDR's site (just
+       files, no cost, nothing to run); the team app stays put. Waits on
+       the publishing OK.
+    4. *Wait:* decide after the project lead settles what can go public,
+       which shapes the other three.
+
+    Under options 1 and 2, free plans would likely need upgrading for a
+    public site.
 15. **Link the GitHub repo from the dashboard?** (not asked yet). It's
     public and would show how every number is computed. Ask the project
     lead together with item 14, since moving the repo to a Dredgers or UDR
