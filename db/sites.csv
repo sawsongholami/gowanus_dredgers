@@ -22,7 +22,7 @@ Sanitation_TB,sampling site,RTA3,40.668872,40.669653,-73.999080,-73.998189,,,Dur
 GD_Bunker,sampling site,RTA3,40.667439,40.667806,-74.000340,-73.999970,,,Duro Data Dictionary GPS box,
 Mouth,sampling site,RTA3,40.666694,40.667386,-74.003252,-74.002297,,,Duro Data Dictionary GPS box,
 Lowlands,sampling site,RTA2,,,,,40.674319,-73.996460,"Project lead pin, 2026-11-11","CWQT site: Gowanus Canal, Lowlands Nursery"
-Dentons_Pond,sampling site,,,,,,,,,CWQT site: Denton's Pond Outfall. Location unknown (near Whole Foods); asked 2026-11-11
+Dentons_Pond,sampling site,RTA1,,,,,40.67735,-73.98907,"Project lead, 2026-11-24 (2013 testing spot)","CWQT site: Denton's Pond Outfall. The stream has since been rerouted a little north"
 RTA1_ambient_buoy,turbidity buoy,,,,,,40.67480,-73.98930,"RTA1 weekly reports, approximate","Eastern end of the Fourth St Turning Basin, Aug 2023 - Apr 2024"
 RTA2_ambient_buoy,turbidity buoy,,,,,,40.67836,-73.98925,"RTA2 weekly reports, approximate",Moved between Union St and Carroll St bridges; mostly 50-80 ft north of Carroll St Bridge
 HS_GC3,harbor survey station,,,,,,40.67943,-73.98824,"NYC Open Data 5uug-f49n, usual position","DEP Harbor Survey GC3: Head of the canal, near Butler St"
