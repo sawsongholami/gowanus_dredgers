@@ -13,6 +13,8 @@ dashboards.
 - SOW: https://docs.google.com/document/d/1zCnLEyLNLX03xW-17WZ1XdRoDxVO3EZpFvhwhjqbOp0/edit
 - Shared Drive folder: https://drive.google.com/drive/folders/1AV7SIUhF868zjfiPoFcmEyNCpeQxtbJd
 - Observation survey (live Google Form): https://docs.google.com/forms/d/1-UE9hjuBt_GWpDRe1Z4BspCj_s6_ZYLIVvmQpyfTJCM/viewform
+- Decisions and why they were made: [decisions.md](decisions.md)
+- To-dos and open questions: [TODO.md](TODO.md)
 
 ## Vocabulary
 
@@ -121,14 +123,11 @@ data/                 local file cache, not part of git. Raw inputs named
                       nothing reads these back)
 analysis/             ad-hoc analysis scripts
 .env                  database credentials (gitignored; see .env.example)
-.idea/                PyCharm settings, per machine (gitignored)
+.idea/                PyCharm settings, per machine (gitignored; see
+                      decisions.md)
+decisions.md          decisions and why they were made, newest first
+TODO.md               to-dos and open questions
 ```
-
-`.idea/` stopped being tracked on 2026-12-11: it names a Python interpreter
-set up in one PyCharm install, which another computer won't have (user
-manual rule 23). Side effect: when a checkout that still tracks it pulls
-that change, git deletes those files from its disk. PyCharm rebuilds the
-folder; pick the interpreter again once on each computer.
 
 ## Setup & running
 
@@ -203,7 +202,7 @@ other two are deliberately left NULL.
 extracted from the same RTA1 reports — a different measurement, with no
 table designed for it. The local copy was deleted after the Sept 2026
 audit; the original remains in Drive as the `GRT_ReportData` spreadsheet.
-Re-download it if a DO table ever gets built (see remaining work, where
+Re-download it if a DO table ever gets built (see [TODO.md](TODO.md), where
 RTA2-era DO appendices are also noted).
 
 To refresh any of these: open the file in Drive, File > Download >
@@ -232,22 +231,12 @@ data and CWQT data that belongs to another organisation, so they stay out
 until the project lead approves publishing them. Run
 `python dashboard/build_data.py` to regenerate them locally.
 
-**The Streamlit side is now built, as one app rather than a pair.** The
-plan was a public Streamlit app and a private one. What got built (see
-"Streamlit app" below) is a single app in `app/`, hosted on Render, where
-Google sign-in decides which pages a viewer sees.
-The split is now: this static page as the public-page option, and the
-Streamlit app as the team dashboard. Publishing either one waits on the
-project lead.
-
-**Why the public page here is static.** Streamlit is a server: to put it
-on the Urban Data Response site you would host the app somewhere else and
-embed it in an iframe, which means something to keep running, keep paid
-for and keep patched, and the free tier sleeps when idle. A static page is
-just files — it drops into any CMS or web host, costs nothing, cannot
-leak a credential, and has no runtime to maintain. Streamlit earns its
-server on the private side, where interactivity and per-viewer access
-matter. Hand-written D3 was not worth it for standard charts.
+**Two dashboards.** This static page is the public-page option; the
+Streamlit app in `app/` (see "Streamlit app" below) is the team dashboard,
+where Google sign-in decides which pages a viewer sees. Publishing either
+one waits on the project lead. Why the public one is static, and why there
+is one app rather than a public and a private pair, is in
+[decisions.md](decisions.md).
 
 **`build_data.py` is the privacy boundary.** Everything it writes into
 `dashboard/data/` becomes public the moment the page is published, so it
@@ -274,11 +263,12 @@ it.
   Post-Nov-2023: the sonde stopped recording Altitude but kept the
   header, so rows have 16 values under 17 headers (everything after
   Depth shifts left); missing GPS is `------`. `duro.py` detects format
-  per-row by field count.
+  per-row by field count. If a new instrument ever arrives, check its file
+  format against these two before reusing `duro.py`.
 - **Feb 2024 dissolved-oxygen readings are suspect.** Multiple sites
   average exactly 0.00 mg/L mid-winter (when DO should be at its annual
   high) — almost certainly a dead/frozen DO probe. Not yet flagged in the
-  DB; check the "Duro Sonde Calibration Notes" doc in Drive.
+  DB (a to-do in [TODO.md](TODO.md)).
 - **CWQT MPN values are censored.** `mpn` stores `<10` as 10 and
   `>24196` as 24196; `mpn_raw` preserves the original text. `Trace`
   precipitation is stored as 0.
@@ -345,10 +335,8 @@ it.
   classification, which vary smoothly across a few kilometres. Weaker for
   the thing that matters most here: a summer cloudburst that triggers a
   CSO over Gowanus can miss a cell 4.5 km inland entirely. Quote rainfall
-  figures accordingly, and if a published finding ever leans on
-  canal-local rain, switch to gauge data (NOAA NCEI Central Park) rather
-  than hunting a nearer grid cell — at ~9 km resolution a closer cell
-  would feel better without being more local.
+  figures accordingly; if a published finding ever leans on canal-local
+  rain, the upgrade path is in [decisions.md](decisions.md).
 - **Rainfall accumulation is computed, never stored.** `weather` holds
   hourly `precipitation_mm`; use the `rain_windows` view for 24/48/72-hour
   antecedent totals rather than adding accumulation columns, so the
@@ -356,6 +344,12 @@ it.
 - **Tide rows are predictions, not observations** — astronomical highs
   and lows for a station with no sensor, and they extend a year into the
   future, so `max(predicted_at)` is ahead of today by design.
+- **Some map positions are approximate.** The two ambient turbidity buoys
+  are placed from the weekly reports' "Buoy Locations" text: RTA1's in the
+  eastern end of the Fourth St Turning Basin, RTA2's just north of Carroll
+  St Bridge (see `BUOYS` in `db/sites.csv`). Lowlands is placed from the
+  project lead's pin, and Dentons Pond at the 2013 testing spot the lead sent
+  (the stream has since been rerouted a little north).
 - If a Google Form question is reworded, its response-sheet column
   header changes: update `COLUMN_MAP` in `observations.py` and mirror
   the change in `forms/create_observation_form.gs`.
@@ -402,11 +396,6 @@ The controls below are sized to that reality.
   backup (or confirm the table is empty, as the reshapes here did)
   before running a migration, because nothing else stands between a
   mistake and the data.
-- **Consider a second Supabase project as a dev target** if the schema
-  starts changing often. Free tier; point `.env` at it while testing a
-  loader, then switch back. Equivalent cheaper step: a read-only
-  database role for exploration, keeping the full-rights role for
-  deliberate migrations.
 - **When automating, secrets go in GitHub Actions secrets**, never in
   the workflow file. Prefer a Supabase key scoped to what the job needs
   (inserts) over the full database password.
@@ -417,9 +406,9 @@ The controls below are sized to that reality.
   state what it is about to delete and why it is recoverable.
 - **Workflow files are edited on GitHub, not pushed.** The saved GitHub
   token has no `workflow` scope, so any push that touches
-  `.github/workflows/` is rejected. That's a deliberate choice
-  (2026-11-11): edit workflow files directly on GitHub rather than give
-  the token more rights. An agent keeps workflow edits out of its
+  `.github/workflows/` is rejected, by design (see
+  [decisions.md](decisions.md)): edit workflow files directly on GitHub.
+  An agent keeps workflow edits out of its
   commits, shows the exact change to make on GitHub, then checks
   `origin/main` matches.
 - **"Commit and merge"** means open a pull request (`gh pr create`) and
@@ -428,9 +417,9 @@ The controls below are sized to that reality.
   failure mode for a volunteer project is that the one person who
   understands the pipeline moves on and the org drifts back to
   spreadsheets — which is what happened to the R scripts this pipeline
-  replaced. Mitigation: have a second person run `python main.py` from a
-  clean clone before that knowledge lives in one head, and keep this
-  README honest about what is verified versus assumed.
+  replaced. Mitigation: a second person runs `python main.py` from a
+  clean clone (a to-do in [TODO.md](TODO.md)), and this README stays
+  honest about what is verified versus assumed.
 
 ## Streamlit app
 
@@ -438,24 +427,15 @@ The controls below are sized to that reality.
 https://gowanus-dredgers.onrender.com. It reads Supabase live, so it is
 current as soon as a loader runs.
 
-**Why Render, not Streamlit Community Cloud.** Community Cloud deploys
-only through a GitHub sign-in that grants it admin rights over webhooks
-on every repo the account administers, plus read access to its
-organisations, with no way to narrow it. On an account that also belongs
-to a work organisation, that reaches into the employer's repos. Render
-connects through a GitHub App that can be installed on this one repo
-only. The trade-off: Render's free tier sleeps after about 15 idle
-minutes, so the first visit after a quiet spell takes ~30 seconds.
+**Render, not Streamlit Community Cloud**, for a security reason (see
+[decisions.md](decisions.md)). Render's free tier sleeps after about 15
+idle minutes, so the first visit after a quiet spell takes ~30 seconds.
 
-**Why the build swaps Streamlit's tab icon** (2026-11-10). Streamlit's
-page arrives with its own icon and only switches to the app's `page_icon`
-once the app has run, so a slow start or Safari showed Streamlit's logo.
-Render's build command therefore runs `app/install_tab_icon.py`, which
-copies the Dredgers' icon over Streamlit's file in the installed package.
-Editing an installed library is normally avoided, since an upgrade can
-quietly undo it; here every build reruns it, the script fails the build if
-the file moves, and `tests/test_tab_icon.py` checks the same. The worst
-case is the old behaviour.
+**Tab icon.** Render's build runs `app/install_tab_icon.py`, which copies
+the Dredgers' icon over Streamlit's own file in the installed package, so
+the browser tab shows it from the first moment. The script fails the build
+if the file moves, and `tests/test_tab_icon.py` checks the same (why:
+[decisions.md](decisions.md)).
 
 **Look and navigation** (2026-11-10). The Dredgers' logo
 (`app/assets/`, from gowanusdredgers.org) sits top-left with the
@@ -480,13 +460,12 @@ the canal?* (dissolved oxygen, with the city's survey beside the sonde),
 data*, which puts any of the datasets side by side as one number per day.
 Bacteria are summarised with the geometric mean, the convention for
 Enterococcus, not the median.
-**Swim standards** (decided 2026-11-11 with the project lead): New York
+**Swim standards** (see [decisions.md](decisions.md)): New York
 State's bathing-beach rules (10 NYCRR Subpart 6-2, also NYC's): no single
 sample over 104 MPN, and a 30-day geometric mean of five or more samples
 no higher than 35. Single samples are judged against 104 only;
 geometric means get CWQT's rating, good (35 or less), advisory (up to
-104) or poor (over 104), as on their charts page. This replaced an
-earlier 110 MPN line labelled as EPA's Beach Action Value. The page's
+104) or poor (over 104), as on their charts page. The page's
 "Did it pass the state's 30-day test?" section applies 35 the way the state
 does: for each site and sampling day, the geometric mean of that site's
 samples over the 30 days ending that day, counted only when the window
@@ -504,10 +483,11 @@ public pages. `app/access.py` says which page needs which level. Today only
 the About page is public: publishing anything derived from the Duro or
 CWQT data waits on the project lead (see "Operating notes" above). To
 publish a page, change its level to `'public'` in `access.py`.
-The viewer list page ("Who can see this") stays separate from the public
-Privacy page (decided 2026-11-11): it shows real email addresses, so it
-stays admin-only, while Privacy has to be open to anyone for Google
-sign-in. Privacy describes the list in general terms instead.
+The viewer list page ("Who can see this") shows real email addresses, so
+it is admin-only; the public Privacy page describes the list in general
+terms (see [decisions.md](decisions.md)). Today the viewers are the
+four-person team (all admin) and the club's shared Dredgers account
+(added 2026-11-20).
 
 ```bash
 cd data_import
@@ -516,12 +496,8 @@ python viewers.py remove someone@gmail.com
 python viewers.py list
 ```
 
-**Why the gate is in the app, not the host.** Normally the host blocks
-strangers before they reach the app, and the app checks again. Here that
-host-level gate is either paid (Streamlit only allows one private app,
-invite-only through its website) or needs a Google Workspace organisation
-(Cloud Run's IAP), so the app's own check is the only barrier. That is
-a deliberate trade-off, and it is why:
+**The gate is in the app, not the host** (why: [decisions.md](decisions.md)),
+so the app's own check is the only barrier. That is why:
 
 - a page the viewer can't see is never registered with `st.navigation`,
   so it has no URL; each page also re-checks at the top;
@@ -574,15 +550,13 @@ for rebuilding it elsewhere):
    (allowed because `onrender.com` is on the public suffix list, so each
    app's address counts as its own domain). Leave the logo empty:
    uploading one triggers Google's verification review.
-   **The app deliberately stays in Testing, not published**: Google then
-   refuses sign-in to anyone not on its *Audience > Test users* list, a
-   second lock in front of the app's own viewer list. So each viewer is
-   added in both places (test users, then `viewers.py add`) and removed
-   from both. Test users see a one-time "Google hasn't verified this app"
-   screen and click *Continue*. Because the app asks only for name, email
-   and profile, Testing's 7-day sign-in expiry doesn't apply. Publish only
-   if the list outgrows hand upkeep (cap: 100 test users); the viewer list
-   alone still guards the data.
+   **The app stays in Testing, not published** (see
+   [decisions.md](decisions.md)): Google refuses sign-in to anyone not on
+   its *Audience > Test users* list. So each viewer is added in both places
+   (test users, then `viewers.py add`) and removed from both. Test users
+   see a one-time "Google hasn't verified this app" screen and click
+   *Continue*. Because the app asks only for name, email and profile,
+   Testing's 7-day sign-in expiry doesn't apply.
 6. **Deploy on Render.** Sign up at render.com with your Gmail (not
    "Sign in with GitHub"). *New > Web Service > GitHub*; when GitHub asks
    where to install the Render app, pick your personal account and **Only
@@ -609,167 +583,25 @@ Pushes to the deployed branch redeploy the app automatically. Secrets and
 settings live only in the Render dashboard, so they are the one part an
 agent can't change.
 
-## Remaining work
+## Daily load
 
-Empty tables and what fills them:
+`.github/workflows/daily_load.yml` runs the seven loaders whose sources are
+online (cwqt, turbidity_rta2, weather, tide_predictions, observations,
+advisories, harbor_survey) every day at 10:00 UTC, which also keeps the
+free Supabase project from pausing. Free on a public repo. It needs the
+four `.env` values as repository secrets, and GitHub only runs a schedule
+from the default branch. A failed loader fails the run and GitHub emails
+the owner. Every loader downloads through `data_import/web.py`, which
+retries timeouts and temporary server errors and gives each download a time
+limit. duro and turbidity_rta1 still run by hand: their inputs are files
+downloaded into `data/`. GitHub switches off a public repo's schedules
+after 60 days without a commit (it emails first; one click turns it back
+on).
 
-1. **Confirm the RTA zone boundaries** (small). `site_zones` assigns each
-   site to a cleanup area by applying the published street boundaries to
-   its latitude. Four sites sit within ~50 m of a line — `Third_St`,
-   `Bond_St`, `WholeFoodsWest` at the 3rd St boundary and
-   `Hamilton_Bridge` at the Hamilton Ave one — and EPA states RTA1
-   includes part of the 5th Street turning basin, which lies south of
-   3rd St, so the real boundary is not a clean latitude cut. Check them
-   against EPA's own RTA figure before any finding leans on them.
-2. **Rainfall precision (optional upgrade).** `weather` is ERA5
-   reanalysis on a grid, not a Gowanus rain gauge. Against the CWQT
-   program's own Central Park figures it correlates 0.67 across 450
-   sample days — the same weather, not the same measurement. If
-   gauge-accurate local rainfall ever matters more than convenience,
-   NOAA NCEI's Central Park record (free, needs a token) is the upgrade,
-   and is the gauge CWQT itself uses. Avoid reviving the KNYGOWAN6
-   Weather Underground route: the API costs money and the old manual
-   workflow was error-prone by its author's own admission.
-3. **Observed water level (optional).** `tide_predictions` holds
-   *astronomical predictions* for station 8517921, which has no sensor.
-   For storm surge — plausibly relevant to CSO and fish-kill events —
-   the nearest real gauge is The Battery (8518750, product
-   `water_level`); the same loader would extend to it.
-4. **`waterbody_advisories`** — done (2026-11-11), from the Advisory
-   Tracker sheet. Its last entry is June 2026, so the log has gone quiet.
-   **Ask Corinne** whether anyone still keeps it; if not, scraping DEP's
-   waterbody-advisory page daily is the replacement. The sheet's "Flushing Tunnel" tab (daily % open, Aug
-   2025 on) is not loaded yet: its early dates lack a year.
-5. **`observations`** — nothing to build; rows appear when people submit
-   the form. Consider finalizing the placeholder organism checklists in
-   the form (marked TODO in the Apps Script) before promoting it.
-6. **CSO events — no source found (checked 2026-11-11).** The NY Open
-   Data "Combined Sewer Overflows" dataset (ephi-ffu6, and the Drive copy
-   of it) is a 2015 list of outfalls, not events; for NYC's outfalls it
-   only says "visit facility website". Its 16 Gowanus outfalls are now in
-   `db/sites.csv` (kind `cso outfall`). The closest event record we have
-   is `waterbody_advisories`: DEP posts an advisory when it models an
-   overflow. Event data would have to come from DEP directly.
-7. **NYC DEP Harbor Survey** — loaded (2026-11-11) into `harbor_survey`
-   from NYC Open Data, and charted: the oxygen page sets its near-surface
-   oxygen beside the sonde, the bacteria page its yearly geometric mean
-   beside CWQT, and the explorer has both as datasets. It is always the
-   third palette colour (aqua) so it reads as the same source everywhere.
-8. **Duro is closed.** The sonde broke (reported 2026-11-03) and no
-   replacement is planned, so `duro` (Aug 21, 2023 – Oct 18, 2024) is now a
-   finished historical dataset. One last check before calling it final: look
-   in Drive `Dredger_Duro_Data/1_Raw_CSVs/` for any outing after Oct 18,
-   2024; if there is one, drop it in `data/duro/` and re-run `duro.py`. If a
-   new instrument arrives, check its file format against the two Duro
-   formats in "Data quirks" before reusing `duro.py`.
-9. **`turbidity` union view** — done (2026-11-03); see the views above.
-10. **Automation** — `.github/workflows/daily_load.yml` runs the seven
-   loaders whose sources are online (cwqt, turbidity_rta2, weather,
-   tide_predictions, observations, advisories, harbor_survey) every day at
-   10:00 UTC, which also keeps the free Supabase project from pausing.
-   Free on a public repo.
-   It needs the four `.env` values as repository secrets, and GitHub only
-   runs a schedule from the default branch. A failed loader fails the run
-   and GitHub emails the owner. Since 2026-11-11 every loader downloads
-   through `data_import/web.py`, which retries timeouts and temporary
-   server errors (waiting 0, 10, 20, 40 s) and gives each download a time
-   limit, after an Open-Meteo timeout failed that day's weather step.
-   duro and turbidity_rta1 still run by hand:
-   their inputs are files downloaded into `data/`. GitHub switches off a
-   public repo's schedules after 60 days without a commit (it emails
-   first; one click turns it back on). Credentials are
-   clean as of 2026-09-16: the commit that once hardcoded the database
-   password was amended before it was ever pushed, pushed history
-   contains no secrets, and the Supabase password has since been rotated,
-   so the string that appears in older local git objects is dead.
-11. **Dashboards** — two first versions built; see "Dashboard" and
-    "Streamlit app" above. The static page in `dashboard/` is the
-    public-page option: plain files that drop onto any web host. The
-    Streamlit app in `app/` is the team dashboard, with Google sign-in,
-    live on Render since 2026-11-03 for the four-person team (all admin;
-    Google test users plus the viewer list). Publishing either one waits
-    on the project lead's OK for the Duro and CWQT data, and the club
-    wants to read the chart pages through before they go public (project
-    lead, 2026-11-11). The club's shared Dredgers Google account was added
-    as a viewer on 2026-11-20 so the lead can show the board (open
-    question for the maintainer: named accounts per board member instead,
-    so access can be seen and removed per person); she is
-    collecting the board's feedback in a doc (2026-11-24; ask for it). The
-    Dec 3 board presentation was cancelled, and a feedback station was
-    planned for the Dec 6 end-of-season party. Asked 2026-11-11, still
-    unanswered: whether CWQT's data can be published or SwimmableNYC and
-    Billion Oyster Project need asking first. Proposed a call for the week
-    of 2026-12-14 to settle this with item 14. Still open:
-    - refreshing the static page's data automatically: waits on the
-      publishing OK. Its data file is a summary of the Duro and CWQT data,
-      and the only places a scheduled job could put it (a commit to this
-      public repo, or a public host) would publish it;
-    - the About page now carries the partners' draft website copy (the
-      "Dashboard / Website Copy" tab of the SOW doc). Its figures (CSO
-      gallons, apartment counts, tank sizes and dates, the August 2024
-      flushing-tunnel jump) are theirs and unchecked against a source;
-      confirm before the page goes public (asked Arpan, 2026-11-11);
-    - Dentons Pond is on the map (2026-12-09), at the 2013 testing spot
-      the project lead sent on 2026-11-24 (the stream has since been
-      rerouted a little north). Lowlands is placed from the lead's pin.
-      (The two ambient turbidity
-      buoys are placed approximately, from the weekly reports' "Buoy
-      Locations" text: RTA1's in the eastern end of the Fourth St Turning
-      Basin, RTA2's just north of Carroll St Bridge; see `BUOYS` in
-      `db/sites.csv`.);
-12. **RTA2 gaps (optional).** 17 of the 113 RTA2 report PDFs yielded no
-    rows: weeks 1–8 (Jun–Aug 2024) use an earlier table layout with a
-    `9SB` station and merged cells that defeat extraction (recoverable
-    with parser work); a few holiday/shutdown weeks genuinely have no
-    tables; and a handful (weeks 60, 64–65, 80, ...) have image-rendered
-    appendices, OCR-only. Early RTA2 reports also carry an Appendix B
-    with **Dissolved Oxygen** tables (Ambient/9SB) that nothing captures
-    yet — a candidate future table.
-13. **The R scripts in Drive (`R_scripts/`) are retired.** The Duro
-    combine/label/filter script is fully superseded by `duro.py` +
-    `duro_filtered`; the weather import script's manually-pasted-
-    spreadsheet mechanism should not be revived (see `weather` above),
-    though its wind-name→degrees mapping is worth porting.
-14. **Share ownership of the hosting accounts.** As of 2026-11-03 the
-    GitHub repo, Render (billed to the maintainer's card), Supabase and the
-    Google Cloud project all sit in the maintainer's personal accounts.
-    Invite the project lead to each (GitHub collaborator, Render workspace
-    member, Supabase project member, Google Cloud project owner) so the
-    dashboard survives a handover; longer term, move them under a
-    Gowanus Dredgers organisation account. Urban Data Response has offered
-    to host and maintain the dashboard (Arpan, 2026-11-23 and 2026-12-09),
-    which would make UDR the account owner instead; to settle with the
-    project lead on the proposed call. Embedding pages on the UDR site
-    means they must be public, so this waits on the publishing questions
-    in item 11. It is an ownership question, so the project lead decides
-    with UDR. Options drafted (2026-11-23):
-    1. *Full handover to UDR:* everything moves to UDR organisation
-       accounts, not personal ones: the repo, the daily-load workflow and
-       its secrets, Supabase, Render, the Google sign-in project and the
-       static page. One clear owner, off the maintainer's plate; but UDR
-       then holds the Dredgers' unpublished Duro data and another
-       organisation's CWQT data, which needs the Dredgers' OK and likely a
-       short data-use agreement, and Render and Google sign-in must be set
-       up again.
-    2. *Dredgers own, UDR maintains* (recommended): the accounts move to a
-       Dredgers organisation account and UDR gets maintainer access. The
-       data's owner owns the accounts; if UDR steps away, remove its access
-       and nothing moves. Also settles this item's bus-factor risk.
-    3. *Public page only, first:* the static page goes on UDR's site (just
-       files, no cost, nothing to run); the team app stays put. Waits on
-       the publishing OK.
-    4. *Wait:* decide after the project lead settles what can go public,
-       which shapes the other three.
+## Open work and decisions
 
-    Under options 1 and 2, free plans would likely need upgrading for a
-    public site.
-15. **Link the GitHub repo from the dashboard?** (not asked yet). It's
-    public and would show how every number is computed. Ask the project
-    lead together with item 14, since moving the repo to a Dredgers or UDR
-    account would change the link. Before linking: add a license (with
-    none, others may read the code but not reuse it; MIT for the code,
-    with a note that the data belongs to its sources), and scan the full
-    git history for secrets and personal data.
+Open work, optional upgrades and open questions are in [TODO.md](TODO.md);
+decisions and why they were made are in [decisions.md](decisions.md).
 
 ## Drive sources already ruled out (audited 2026-09-16)
 
@@ -794,14 +626,12 @@ So nobody re-investigates these. In the shared drive's
   cannot follow. The first was created 52 seconds after
   `2023_CWQT_ALLSITES_Reformatted` with a matching name, so it is almost
   certainly the same source, but that is inference, not verification.
-  Open them by hand to confirm.
+  Opening them by hand is a to-do in [TODO.md](TODO.md).
 
 ## Manual steps outside this repo (for the record)
 
-- Google Form + response sheet live in the owner's My Drive and should be
-  moved into the shared drive's `Observational Survey` folder; the Apps
-  Script project ("Untitled project") should be renamed. (The Drive
-  connector used by the AI agent had read-only access at the time.)
+- Google Form + response sheet live in the owner's My Drive (moving them
+  to the shared drive is in [TODO.md](TODO.md)).
 - The response spreadsheet is already shared "Anyone with link: Viewer"
   (required by `observations.py`). GRT_Reports is deliberately NOT
   link-shared; its loader reads a hand-downloaded CSV instead.
