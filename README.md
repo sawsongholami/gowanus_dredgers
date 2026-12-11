@@ -121,7 +121,14 @@ data/                 local file cache, not part of git. Raw inputs named
                       nothing reads these back)
 analysis/             ad-hoc analysis scripts
 .env                  database credentials (gitignored; see .env.example)
+.idea/                PyCharm settings, per machine (gitignored)
 ```
+
+`.idea/` stopped being tracked on 2026-12-11: it names a Python interpreter
+set up in one PyCharm install, which another computer won't have (user
+manual rule 23). Side effect: when a checkout that still tracks it pulls
+that change, git deletes those files from its disk. PyCharm rebuilds the
+folder; pick the interpreter again once on each computer.
 
 ## Setup & running
 
