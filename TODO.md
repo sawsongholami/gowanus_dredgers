@@ -56,6 +56,20 @@ together.
      other three.
 
   Under options 1 and 2, free plans would likely need upgrading for a public site.
+
+  Update (2026-12-30): UDR proposes option 1, with the app at
+  `dredgers.urbandataresponse.org`. A subdomain isn't an embed: the sign-in moves with
+  the app, so this doesn't need the publishing OK. Nothing moves until the project lead
+  agrees to UDR owning the accounts (not yet asked: the email is drafted, not sent).
+  Once agreed:
+  - [ ] Transfer the GitHub repo, and check the daily load's four secrets are set there.
+  - [ ] Transfer the Supabase project.
+  - [ ] Set up the app again in a UDR Render account (README, "Streamlit app"), with its
+    `secrets.toml` sent privately, not by email.
+  - [ ] Point the subdomain at the new Render service (custom domain plus a CNAME record).
+  - [ ] Add `https://dredgers.urbandataresponse.org/oauth2callback` to the Google sign-in
+    client, and set the same `redirect_uri` in `secrets.toml`.
+  - [ ] Check sign-in on the new address, then shut down the old Render service.
 - [ ] **Link the GitHub repo from the dashboard?** (not asked yet). It's public and would
   show how every number is computed. Ask the project lead together with the hosting item,
   since moving the repo to a Dredgers or UDR account would change the link. Before
