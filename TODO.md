@@ -1,7 +1,7 @@
 # To do
 
-Running to-dos and open questions for this repo (rule 21 in the user manual). Ticked tasks
-move to Done at the bottom when a session closes out (rule P2). Decisions go in
+Running to-dos and open questions for this repo (rule 22 in the user manual). Ticked tasks
+move to Done at the bottom when a session closes out (rule 30). Decisions go in
 [decisions.md](decisions.md); how the code works is in the [README](README.md). Items were
 moved here from the README's "Remaining work" on 2026-12-11.
 

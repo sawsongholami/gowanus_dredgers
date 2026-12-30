@@ -1,6 +1,6 @@
 # Decisions
 
-Decisions for this repo, newest first (rule 21 in the user manual). How the code works
+Decisions for this repo, newest first (rule 22 in the user manual). How the code works
 lives in the [README](README.md); open items in [TODO.md](TODO.md). Entries dated before
 2026-12-11 were moved here from the README, with the date each first appeared there.
 
