@@ -4,6 +4,20 @@ Decisions for this repo, newest first (rule 22 in the user manual). How the code
 lives in the [README](README.md); open items in [TODO.md](TODO.md). Entries dated before
 2026-12-11 were moved here from the README, with the date each first appeared there.
 
+## 2026-12-30: Urban Data Response should own the hosting accounts
+
+- **Decision:** the plan is a full handover to Urban Data Response (UDR): the GitHub repo
+  with its daily load, Supabase, Render and the Google sign-in project all move to UDR's
+  accounts, with the app at `dredgers.urbandataresponse.org`. It still needs the project
+  lead's agreement, and nothing moves before that.
+- **Why:** UDR offered to host and maintain the dashboard. One clear owner, and it no
+  longer depends on the maintainer's personal accounts.
+- **Trade-off:** UDR will hold the Dredgers' unpublished Duro data and CWQT data that
+  belongs to another organisation, which is why the project lead is asked first.
+- **Turned down:** the Dredgers owning the accounts with UDR maintaining them, which
+  TODO.md had recommended.
+- The steps are in [TODO.md](TODO.md).
+
 ## 2026-12-11: The PyCharm `.idea/` folder stays out of git
 
 - **Decision:** `.idea/` is no longer tracked, and `.gitignore` ignores it. Each computer
